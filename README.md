@@ -14,7 +14,7 @@
 </p>
 <p>
 <img src="https://img.shields.io/badge/2169-contributions_%2F_an-0D1117?style=for-the-badge&logo=github&logoColor=0D1117&labelColor=F59E0B&color=0D1117" alt="2160 contributions"/>
-<img src="https://img.shields.io/badge/7-commits_%2F_an-0D1117?style=for-the-badge&logo=git&logoColor=F59E0B&labelColor=0D1117&color=F59E0B" alt="commits"/>
+<img src="https://img.shields.io/badge/1_300%2B-commits_en_prod-0D1117?style=for-the-badge&logo=git&logoColor=F59E0B&labelColor=0D1117&color=F59E0B" alt="commits"/>
 </p>
 
 </div>
