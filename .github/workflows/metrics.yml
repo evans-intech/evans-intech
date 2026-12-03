@@ -1,5 +1,6 @@
 # .github/workflows/metrics.yml
-# 1) Réécrit AUTO (chaque nuit) dans le README : le nb de contributions ET le nb de commits (12 derniers mois)
+# 1) Réécrit AUTO (chaque nuit) le nb de CONTRIBUTIONS (12 derniers mois) dans le README
+#    (le nb de commits reste figé « 1 300+ » dans le README : GitHub squash → sous-compté)
 # 2) Génère github-metrics.svg (calendrier de contributions 3D isométrique)
 name: Metrics
 on:
@@ -16,30 +17,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # 1) Met à jour tout seul contributions + commits (12 derniers mois)
-      - name: Mettre à jour contributions & commits
+      # 1) Met à jour tout seul le nombre de contributions (12 derniers mois)
+      - name: Mettre à jour le badge contributions
         env:
           GH_TOKEN: ${{ secrets.METRICS_TOKEN }}
         run: |
-          RESP=$(curl -s -H "Authorization: bearer $GH_TOKEN" \
+          N=$(curl -s -H "Authorization: bearer $GH_TOKEN" \
                 -H "Content-Type: application/json" \
-                -d '{"query":"query{user(login:\"evans-intech\"){contributionsCollection{contributionCalendar{totalContributions} totalCommitContributions}}}"}' \
-                https://api.github.com/graphql)
-          N=$(echo "$RESP" | jq -r '.data.user.contributionsCollection.contributionCalendar.totalContributions')
-          C=$(echo "$RESP" | jq -r '.data.user.contributionsCollection.totalCommitContributions')
-          echo "Contributions=$N  Commits=$C"
+                -d '{"query":"query{user(login:\"evans-intech\"){contributionsCollection{contributionCalendar{totalContributions}}}}"}' \
+                https://api.github.com/graphql \
+                | jq -r '.data.user.contributionsCollection.contributionCalendar.totalContributions')
+          echo "Contributions (12 mois) = $N"
           if [ -n "$N" ] && [ "$N" != "null" ]; then
             sed -i -E "s#[0-9_]+-contributions_%2F_an#${N}-contributions_%2F_an#" README.md
             sed -i -E "s#\*\*[0-9 +]+contributions / an\*\*#**${N} contributions / an**#" README.md
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "chore: contributions à jour ($N)" || echo "rien à committer"
+            git push
           fi
-          if [ -n "$C" ] && [ "$C" != "null" ]; then
-            sed -i -E "s#[0-9_]+(%2B)?-commits_(en_prod|%2F_an)#${C}-commits_%2F_an#" README.md
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add README.md
-          git commit -m "chore: stats à jour (contrib $N / commits $C)" || echo "rien à committer"
-          git push
 
       # 2) Calendrier de contributions 3D isométrique
       - uses: lowlighter/metrics@latest
